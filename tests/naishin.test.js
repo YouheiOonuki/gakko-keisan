@@ -334,3 +334,20 @@ test('線の上の印: ← → で 1 点、Shift で 10 点。0〜満点に収�
   assert.equal(N.gakuAt(-0.2, 500), 0);
   assert.equal(N.gakuAt(1.3, 300), 300);
 });
+
+// 型 A（yorozu-plans D912・Q-1148。形は Q-1142）: <main> の最初の段落は答えの文、「▶ …」のリンクの段落はその次
+function firstTwo(html) {
+  const main = html.slice(html.indexOf('<main'));
+  return [...main.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].slice(0, 2).map((m) => m[1]);
+}
+
+test('内申点の使い方の最初の段落は答えの文、リンクはその次（Q-1148、D912）', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../naishin/guide.html'), 'utf8');
+  assert.deepEqual(firstTwo(html), [
+    '都立高校の換算内申は、学力検査が5教科の学校では、5教科の評定はそのまま、実技4教科の評定は2倍にして足した65点満点の点です。神奈川県・埼玉県・千葉県・大阪府・兵庫県の内申点の式も、令和9年度の入試の要綱にもとづいて説明します。',
+    '<a href="./">▶ 内申点を計算する</a>']);
+  // 65 点満点は 5×5＋4×5×2。式の字は値の側にも在る
+  assert.equal(5 * 5 + 4 * 5 * 2, 65);
+  assert.ok(V.PREFS.tokyo.formula.includes('5教科なら65点満点'));
+  assert.match(V.PREFS.tokyo.year, /令和9年度/);
+});
