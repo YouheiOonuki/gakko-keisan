@@ -51,7 +51,7 @@
   }
 
   // 科目名は共有リンクから来るので、表に入れる前にエスケープする（K191 段 3 F1。atonannichi と同じ形）
-  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = C.esc;
   function row(th, td, rule, total) {
     return '<tr' + (total ? ' class="total"' : '') + '><th>' + th + (rule ? '<span class="rule">' + rule + '</span>' : '') + '</th><td>' + td + '</td></tr>';
   }

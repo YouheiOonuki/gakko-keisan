@@ -13,7 +13,7 @@
   var ROW_MM_MAX = 32;          // 表の 1 週の高さの上限（週が少ないときにマスが縦に伸びすぎないように）
   var GRID_MM = 226;            // 表（曜日の行を除く）に使える高さ
 
-  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = C.esc;
 
   // --- ほかの日（行） ---
   function addRow(r) {
