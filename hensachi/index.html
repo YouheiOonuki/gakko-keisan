@@ -51,7 +51,7 @@
 
   <header class="app-header">
     <h1>偏差値の計算（順位の目安・5教科）</h1>
-    <p class="subtitle">点数・平均点・標準偏差から偏差値を出します。入力は外部に送信しません。</p>
+    <p class="subtitle">点数・平均点・標準偏差から偏差値を出します。</p>
   </header>
 
   <main class="app-main layout-2col">
@@ -75,6 +75,7 @@
 
       <section class="card result-card" id="result-card" tabindex="-1" aria-labelledby="h-result">
         <h2 id="h-result">偏差値</h2>
+        <p class="ex-note" id="r-example" hidden></p>
         <div id="result-main" aria-live="polite">
           <p class="result-big" id="r-big">—</p>
           <p class="result-sub" id="r-sub">3つを入れると出ます。</p>
@@ -129,7 +130,7 @@
 
       <details class="card opt no-print" id="d-file">
         <summary>入力の保存・書き出し</summary>
-        <p class="small">入力内容はこの端末のブラウザ（localStorage、キー <code>gakko-keisan_hensachi</code>）にだけ保存され、外部には送信されません。書き出し・読み込み・消去はこの画面のボタンから。</p>
+        <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
         <div class="btn-row">
           <button type="button" class="btn" id="export">ファイルに書き出す</button>
           <button type="button" class="btn" id="import">ファイルから読み込む</button>
@@ -179,6 +180,7 @@
 
   <script src="../used.js"></script>
   <script src="../lib/hensachi.js"></script>
+  <script src="../lib/example.js"></script>
   <script src="../lib/common.js"></script>
   <script src="../lib/screen.js"></script>
   <script src="../reset-storage.js"></script>
