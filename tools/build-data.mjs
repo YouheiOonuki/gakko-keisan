@@ -18,7 +18,7 @@ const N = require(join(root, 'lib/naishin.js'));
 const DATA_URL = 'https://yorozu-craft.com/gakko-keisan/data/';
 
 // 計算例の入力: 9 教科すべて 4、中1・中2 の 9 教科の合計 36、学力検査の合計 300 点。選択肢は画面の既定
-export function exampleInput() {
+function exampleInput() {
   const g = Object.fromEntries(V.SUBJECTS.map(s => [s.id, 4]));
   return { g, g2: g, g3: g, sum1: 36, sum2: 36, gaku: 300 };
 }
