@@ -8,17 +8,11 @@
     "atonannichi/index.html": [
       "gakko-keisan_atonannichi"
     ],
-    "hensachi/index.html": [
-      "gakko-keisan_hensachi"
-    ],
     "naishin/index.html": [
       "gakko-keisan_naishin"
     ],
     "shusseki/index.html": [
       "gakko-keisan_shusseki"
-    ],
-    "timer/index.html": [
-      "gakko-keisan_timer"
     ]
   },
   "pageLegacy": {},
