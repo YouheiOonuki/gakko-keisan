@@ -107,7 +107,7 @@ test('画面: 内申点は例の 1 行の要素と lib/example.js を持ち、ap
   assert.match(html, /<p class="ex-note" id="r-example" hidden><\/p>/);
   assert.ok(html.indexOf('../lib/example.js') > 0 && html.indexOf('../lib/example.js') < html.indexOf('./app.js'));
   assert.match(app, /E\.naishinBlank\(d, tgt, V\)/);
-  assert.match(app, /E\.naishinInput\(d, SUBJ, pref\)/);   // 例の評定は naishinInput の中で naishinGrades が作る
+  assert.match(app, /E\.naishinInput\(d, SUBJ, pref, exGaku\)/);   // 例の評定は naishinInput の中で naishinGrades が作る
   assert.match(app, /\$\('r-example'\)\.hidden = !ex/);
   // 例の評定は calcInput に渡すだけで、writeGrades（タイルを選んだ状態にする）は例の経路で呼ばない
   assert.ok(!/ex[^;\n]*writeGrades/.test(app));
@@ -165,5 +165,34 @@ test('内申点の例: 学力検査の例は各都府県の欄の placeholder �
   // 例の間は、要る点を結果の欄（折りたたみの外）に出す
   assert.match(html, /<div id="result-main"[\s\S]*?<p class="result-sub" id="r-need" hidden><\/p>[\s\S]*?<\/div>/);
   assert.ok(html.indexOf('id="r-need"') < html.indexOf('id="d-exam"'));
-  assert.match(app, /E\.naishinInput\(d, SUBJ, pref\)/);
+  assert.match(app, /E\.naishinInput\(d, SUBJ, pref, exGaku\)/);
+});
+
+// ---- 例の間に線の上の印を引く（Q-2230） ----
+test('内申点の例: 印で動かした点を渡すと、学力検査だけが替わる。評定・目標・要る点は例のまま、元の入力は変わらない', () => {
+  for (const p of PREFS6) {
+    const x = E.NAISHIN.ex[p], d = { ...blankNaishin(), pref: p }, before = JSON.stringify(d);
+    const base = E.naishinInput(d, SUBJ, p), moved = E.naishinInput(d, SUBJ, p, x.gaku + 50);
+    assert.equal(moved[p].gaku, String(x.gaku + 50), p);
+    assert.deepEqual({ ...moved, [p]: { ...moved[p], gaku: base[p].gaku } }, base, p + ': 学力検査のほかは同じ');
+    const a = NA.calc(p, toCalc(p, base)), b = NA.calc(p, toCalc(p, moved));
+    assert.deepEqual(b.need, a.need, p + ': 目標に要る点');
+    assert.notDeepEqual(b.exam, a.exam, p + ': 合計の得点');
+    assert.equal(JSON.stringify(d), before, p);
+    assert.match(E.naishinLine(p, NV, x.gaku + 50), new RegExp('学力検査 ' + (x.gaku + 50) + ' 点・目標 ' + x.target + ' 点の場合$'), p);
+  }
+  // 左の端の 0 点は「例の点に戻す」ではなく 0 点
+  assert.equal(E.naishinInput(blankNaishin(), SUBJ, 'tokyo', 0).tokyo.gaku, '0');
+  assert.match(E.naishinLine('tokyo', NV, 0), /学力検査 0 点/);
+  // 東京都: 350 → 443 点で、目標の 800 点に届く
+  const at = (g) => NA.calc('tokyo', toCalc('tokyo', E.naishinInput(blankNaishin(), SUBJ, 'tokyo', g))).exam.total1020;
+  assert.ok(at(442) < 800 && at(443) >= 800);
+});
+
+test('画面: 例の間に印を引いても学力検査の欄に書き込まない。例が消えるか都府県を替えたら、例の点に戻る', () => {
+  const app = read('naishin/app.js');
+  assert.match(app, /if \(exOn\) exGaku = x; else f\.value = String\(x\);/);
+  assert.match(app, /if \(!ex\) exGaku = null;/);
+  assert.match(app, /lastPref = pref; exGaku = null;/);
+  assert.match(app, /E\.naishinLine\(pref, V, exGaku\)/);
 });

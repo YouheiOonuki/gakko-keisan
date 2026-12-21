@@ -180,6 +180,7 @@
   function pt(v) { return (Math.round(v * 10) / 10).toLocaleString('ja-JP', { maximumFractionDigits: 1, useGrouping: false }); }
 
   // 線の上の印: 左右に引く・← → で 1 点（Shift で 10 点）。今の都府県の学力検査の欄を書き換え、欄を手で直したのと同じ update の道で出し直す
+  // 例が出ている間は欄に書かず、例の学力検査の点（exGaku）だけを替える（Q-2230）
   var markBtn = document.createElement('button');
   markBtn.type = 'button';
   markBtn.className = 'gl-mark';
@@ -231,17 +232,18 @@
     markBtn.setAttribute('aria-label', '学力検査 ' + pt(l.x) + ' 点、合計 ' + pt(l.y) + ' 点');
   }
 
+  var exOn = false, exGaku = null;   // 例を出しているか、印で動かした例の点（null は例のまま。保存・共有には入れない）
   function setGaku(x) {
     var f = $(GAKU_ID[$('pref').value]);
-    if (x === null || String(x) === f.value) return;
-    f.value = String(x);
+    if (x === null || String(x) === (exOn ? String(line.x) : f.value)) return;
+    if (exOn) exGaku = x; else f.value = String(x);
     update();
   }
   markBtn.addEventListener('keydown', function (e) {
     if (!line || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     e.preventDefault();
     var step = (e.shiftKey ? N.LINE_KEYS.big : N.LINE_KEYS.small) * (e.key === 'ArrowRight' ? 1 : -1);
-    setGaku(N.gakuStep($(GAKU_ID[$('pref').value]).value, step, line.gakuMax));
+    setGaku(N.gakuStep(exOn ? line.x : $(GAKU_ID[$('pref').value]).value, step, line.gakuMax));
   });
   var drag = null;
   markBtn.addEventListener('pointerdown', function (e) {
@@ -263,7 +265,7 @@
   function update() {
     var pref = $('pref').value;
     // 都府県を切り替えたら、その都府県の目標点を欄に戻す（満点が違うので持ち越さない）
-    if (pref !== lastPref) { $('target').value = tgt[pref] || ''; lastPref = pref; }
+    if (pref !== lastPref) { $('target').value = tgt[pref] || ''; lastPref = pref; exGaku = null; }
     else tgt[pref] = $('target').value;
     var d = current();
     layout(pref);
@@ -271,9 +273,11 @@
     var P = V.PREFS[pref];
     // 何も入っていない間は、選んだ都府県の例（評定すべて 3・学力検査・目標点）の結果を出す（lib/example.js）。タイルと欄には書き込まない
     var ex = E.naishinBlank(d, tgt, V);
+    exOn = ex;
+    if (!ex) exGaku = null;
     $('r-example').hidden = !ex;
-    $('r-example').textContent = ex ? E.naishinLine(pref, V) : '';
-    var input = calcInput(pref, ex ? E.naishinInput(d, SUBJ, pref) : d);
+    $('r-example').textContent = ex ? E.naishinLine(pref, V, exGaku) : '';
+    var input = calcInput(pref, ex ? E.naishinInput(d, SUBJ, pref, exGaku) : d);
     var r = N.calc(pref, input);
     var rows = [], lead, big, sub, barText, note = '', examState = '入力なし', needText = '';
 
