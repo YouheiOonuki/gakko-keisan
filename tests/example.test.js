@@ -70,18 +70,18 @@ test('内申点の例: 東京都・9 教科すべて 3 を lib に渡した結�
   assert.equal(r.main5, 15);
   assert.equal(r.jitsugi4, 12);
   assert.equal(r.kansan, 39);
-  assert.equal(E.naishinLine(), '例: 東京都・9 教科すべて 3 の場合');
+  assert.equal(E.naishinLine('tokyo', NV), '例: 東京都・9 教科すべて 3・学力検査 350 点・目標 800 点の場合');
 });
 
-test('内申点: 何も入っていなければ（既定の東京都のまま）例を出す', () => {
+test('内申点: 何も入っていなければ、どの都府県を選んでも例を出す（Q-2218）', () => {
   assert.equal(E.naishinBlank(blankNaishin(), tgt0(), NV), true);
   assert.equal(E.naishinBlank({}, {}, NV), true);
+  for (const p of ['kanagawa', 'saitama', 'chiba', 'osaka', 'hyogo']) assert.equal(E.naishinBlank({ ...blankNaishin(), pref: p }, tgt0(), NV), true, p);
 });
 
-test('内申点: 評定を 1 つ選ぶ・都府県を替える・ほかの欄に入れる、のどれかで例を消す', () => {
+test('内申点: 評定を 1 つ選ぶ・ほかの欄に入れる、のどれかで例を消す', () => {
   const t = (mut) => { const d = blankNaishin(); mut(d); return E.naishinBlank(d, tgt0(), NV); };
   assert.equal(t((d) => { d.g3 = { kokugo: 3 }; }), false, '評定を 1 つ');
-  for (const p of ['kanagawa', 'saitama', 'chiba', 'osaka', 'hyogo']) assert.equal(t((d) => { d.pref = p; }), false, p);
   assert.equal(t((d) => { d.sum1 = '30'; }), false, 'sum1');
   assert.equal(t((d) => { d.sum2 = '30'; }), false, 'sum2');
   assert.equal(t((d) => { d.tokyo.gaku = '350'; }), false, '学力検査');
@@ -107,8 +107,63 @@ test('画面: 内申点は例の 1 行の要素と lib/example.js を持ち、ap
   assert.match(html, /<p class="ex-note" id="r-example" hidden><\/p>/);
   assert.ok(html.indexOf('../lib/example.js') > 0 && html.indexOf('../lib/example.js') < html.indexOf('./app.js'));
   assert.match(app, /E\.naishinBlank\(d, tgt, V\)/);
-  assert.match(app, /E\.naishinGrades\(SUBJ\)/);
+  assert.match(app, /E\.naishinInput\(d, SUBJ, pref\)/);   // 例の評定は naishinInput の中で naishinGrades が作る
   assert.match(app, /\$\('r-example'\)\.hidden = !ex/);
   // 例の評定は calcInput に渡すだけで、writeGrades（タイルを選んだ状態にする）は例の経路で呼ばない
   assert.ok(!/ex[^;\n]*writeGrades/.test(app));
+});
+
+// ---- 内申点の例に学力検査と目標点（Q-2218） ----
+// app.js の calcInput と同じ組み立て（画面の current() の形 → calc の入力）
+const toCalc = (pref, d) => {
+  const t = d.target[pref];
+  return pref === 'tokyo' ? { g: d.g3, kyoka: d.tokyo.kyoka, ratio: d.tokyo.ratio, gaku: d.tokyo.gaku, esat: d.tokyo.esat, target: t }
+    : pref === 'kanagawa' ? { sum2: d.sum2, g3: d.g3, f: d.kanagawa.f, gaku: d.kanagawa.gaku, gakuMax: d.kanagawa.gakuMax, target: t }
+      : pref === 'osaka' ? { sum1: d.sum1, sum2: d.sum2, g3: d.g3, type: d.osaka.type, gaku: d.osaka.gaku, target: t }
+        : pref === 'saitama' ? { sum1: d.sum1, sum2: d.sum2, g3: d.g3, ratio: d.saitama.ratio, conv: d.saitama.conv, gaku: d.saitama.gaku, mensetsu: d.saitama.mensetsu, mmul: d.saitama.mmul, target: t }
+          : pref === 'chiba' ? { sum1: d.sum1, sum2: d.sum2, g3: d.g3, k: d.chiba.k, gaku: d.chiba.gaku, target: t }
+            : { g: d.g3, gaku: d.hyogo.gaku, gakku: d.hyogo.gakku, target: t };
+};
+const PREFS6 = ['tokyo', 'kanagawa', 'saitama', 'chiba', 'osaka', 'hyogo'];
+
+test('内申点の例: 6 都府県とも、例の答え（合計の得点・要る学力検査）が、同じ値を自分で入れた時の答えと同じ', () => {
+  for (const p of PREFS6) {
+    const x = E.NAISHIN.ex[p];
+    const exAns = NA.calc(p, toCalc(p, E.naishinInput({ ...blankNaishin(), pref: p }, SUBJ, p)));
+    // 自分で入れた形: 評定のタイルを全部 3、学年の合計 27、学力検査と目標点の欄に例の値
+    const own = blankNaishin();
+    own.pref = p; own.sum1 = '27'; own.sum2 = '27';
+    own.g3 = Object.fromEntries(SUBJ.map((id) => [id, 3]));
+    own[p].gaku = String(x.gaku);
+    own.target[p] = String(x.target);
+    const ownAns = NA.calc(p, toCalc(p, own));
+    assert.deepEqual(exAns, ownAns, p);
+    assert.ok(exAns.exam, p + ': 学力検査を足した合計が出る');
+    assert.ok(exAns.need && !exAns.need.over && exAns.need.raw > x.gaku, p + ': 目標に要る学力検査が出て、満点の内で例の点より上');
+  }
+  // 東京都の例の値: 総合得点 670 / 1020、目標 800 に要る学力検査は 約 443 点
+  const tk = NA.calc('tokyo', toCalc('tokyo', E.naishinInput(blankNaishin(), SUBJ, 'tokyo')));
+  assert.equal(tk.exam.total1020, 670);
+  assert.equal(Math.ceil(tk.need.raw - 1e-9), 443);
+});
+
+test('内申点の例: 例の入力を作っても、元の入力（保存して在る値）は変わらない', () => {
+  for (const p of PREFS6) {
+    const d = blankNaishin(); d.pref = p;
+    const before = JSON.stringify(d);
+    E.naishinInput(d, SUBJ, p);
+    assert.equal(JSON.stringify(d), before, p);
+  }
+});
+
+test('内申点の例: 学力検査の例は各都府県の欄の placeholder と同じ。目標点の placeholder は app.js が例から入れ、HTML の既定は東京都の例', () => {
+  const html = read('naishin/index.html'), app = read('naishin/app.js');
+  const id = { tokyo: 't-gaku', kanagawa: 'k-gaku', saitama: 's-gaku', chiba: 'c-gaku', osaka: 'o-gaku', hyogo: 'h-gaku' };
+  for (const p of PREFS6) assert.match(html, new RegExp('id="' + id[p] + '"[^>]*placeholder="例：' + E.NAISHIN.ex[p].gaku + '"'), p);
+  assert.match(html, new RegExp('id="target"[^>]*placeholder="例：' + E.NAISHIN.ex.tokyo.target + '"'));
+  assert.match(app, /\$\('target'\)\.placeholder = '例：' \+ E\.NAISHIN\.ex\[pref\]\.target/);
+  // 例の間は、要る点を結果の欄（折りたたみの外）に出す
+  assert.match(html, /<div id="result-main"[\s\S]*?<p class="result-sub" id="r-need" hidden><\/p>[\s\S]*?<\/div>/);
+  assert.ok(html.indexOf('id="r-need"') < html.indexOf('id="d-exam"'));
+  assert.match(app, /E\.naishinInput\(d, SUBJ, pref\)/);
 });

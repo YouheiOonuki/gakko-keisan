@@ -134,6 +134,7 @@
     });
     document.querySelectorAll('#d-exam [data-pref]').forEach(function (d) { d.hidden = d.getAttribute('data-pref') !== pref; });
     $('t-gaku-max').textContent = '/ ' + (kyoka3 ? 300 : 500) + ' 点';
+    $('target').placeholder = '例：' + E.NAISHIN.ex[pref].target;   // 目標点の例は都府県ごと（満点が違う）
     $('target-label').textContent = {
       tokyo: '目標の得点（学力検査＋調査書、1000点満点）',
       kanagawa: '目標のS値（第1次選考のＳ１、1000点満点）',
@@ -157,14 +158,15 @@
     $('g1').classList.toggle('is-missing', THREE.indexOf(pref) >= 0 && $('sum1').value === '' && full);
   }
 
-  // calc に渡す入力（都府県ごと）。結果と線（N.examLine）で同じものを使う
+  // calc に渡す入力（都府県ごと）。結果と線（N.examLine）で同じものを使う。d は current() か、その形の例（E.naishinInput）
   function calcInput(pref, d) {
-    return pref === 'tokyo' ? { g: d.g3, kyoka: d.tokyo.kyoka, ratio: d.tokyo.ratio, gaku: d.tokyo.gaku, esat: d.tokyo.esat, target: tgt.tokyo }
-      : pref === 'kanagawa' ? { sum2: d.sum2, g3: d.g3, f: d.kanagawa.f, gaku: d.kanagawa.gaku, gakuMax: d.kanagawa.gakuMax, target: tgt.kanagawa }
-        : pref === 'osaka' ? { sum1: d.sum1, sum2: d.sum2, g3: d.g3, type: d.osaka.type, gaku: d.osaka.gaku, target: tgt.osaka }
-          : pref === 'saitama' ? { sum1: d.sum1, sum2: d.sum2, g3: d.g3, ratio: d.saitama.ratio, conv: d.saitama.conv, gaku: d.saitama.gaku, mensetsu: d.saitama.mensetsu, mmul: d.saitama.mmul, target: tgt.saitama }
-            : pref === 'chiba' ? { sum1: d.sum1, sum2: d.sum2, g3: d.g3, k: d.chiba.k, gaku: d.chiba.gaku, target: tgt.chiba }
-              : { g: d.g3, gaku: d.hyogo.gaku, gakku: d.hyogo.gakku, target: tgt.hyogo };
+    var t = d.target[pref];
+    return pref === 'tokyo' ? { g: d.g3, kyoka: d.tokyo.kyoka, ratio: d.tokyo.ratio, gaku: d.tokyo.gaku, esat: d.tokyo.esat, target: t }
+      : pref === 'kanagawa' ? { sum2: d.sum2, g3: d.g3, f: d.kanagawa.f, gaku: d.kanagawa.gaku, gakuMax: d.kanagawa.gakuMax, target: t }
+        : pref === 'osaka' ? { sum1: d.sum1, sum2: d.sum2, g3: d.g3, type: d.osaka.type, gaku: d.osaka.gaku, target: t }
+          : pref === 'saitama' ? { sum1: d.sum1, sum2: d.sum2, g3: d.g3, ratio: d.saitama.ratio, conv: d.saitama.conv, gaku: d.saitama.gaku, mensetsu: d.saitama.mensetsu, mmul: d.saitama.mmul, target: t }
+            : pref === 'chiba' ? { sum1: d.sum1, sum2: d.sum2, g3: d.g3, k: d.chiba.k, gaku: d.chiba.gaku, target: t }
+              : { g: d.g3, gaku: d.hyogo.gaku, gakku: d.hyogo.gakku, target: t };
   }
 
   // --- 結果の下の線（Q-578）: 横は学力検査の点、縦は合計の得点。線の点と満点は N.examLine（calc を呼ぶ） ---
@@ -267,11 +269,11 @@
     layout(pref);
     markMissing(pref);
     var P = V.PREFS[pref];
-    // 何も入っていない間は、結果の欄に「東京都・9 教科すべて 3」の結果を出す（lib/example.js）。評定のタイルは選ばないまま
+    // 何も入っていない間は、選んだ都府県の例（評定すべて 3・学力検査・目標点）の結果を出す（lib/example.js）。タイルと欄には書き込まない
     var ex = E.naishinBlank(d, tgt, V);
     $('r-example').hidden = !ex;
-    $('r-example').textContent = ex ? E.naishinLine() : '';
-    var input = calcInput(pref, ex ? Object.assign({}, d, { g3: E.naishinGrades(SUBJ) }) : d);
+    $('r-example').textContent = ex ? E.naishinLine(pref, V) : '';
+    var input = calcInput(pref, ex ? E.naishinInput(d, SUBJ, pref) : d);
     var r = N.calc(pref, input);
     var rows = [], lead, big, sub, barText, note = '', examState = '入力なし', needText = '';
 
@@ -412,9 +414,12 @@
     $('r-table').tBodies[0].innerHTML = rows.join('');
     renderLine(r ? N.examLine(pref, input) : null);
     $('r-note').textContent = r ? note + (note ? ' ' : '') + (P.basis || P.year + 'の入試の要綱で計算しています。') : '';
-    $('need').textContent = r ? needText : (tgt[pref] ? '評定を選ぶと出ます。' : '');
+    // 例の間は、目標から要る点を結果の欄に出す（折りたたみは閉じたまま。欄の状態は「入力なし」）
+    $('r-need').hidden = !(ex && needText);
+    $('r-need').textContent = ex ? needText : '';
+    $('need').textContent = ex ? '' : r ? needText : (tgt[pref] ? '評定を選ぶと出ます。' : '');
     bar.set(ex ? '' : barText);
-    window.YorozuScreen.detailsSummary({ 'd-exam': examState, 'd-target': tgt[pref] ? '目標 ' + tgt[pref] + ' 点' : '入力なし' });
+    window.YorozuScreen.detailsSummary({ 'd-exam': ex ? '入力なし' : examState, 'd-target': tgt[pref] ? '目標 ' + tgt[pref] + ' 点' : '入力なし' });
     C.store.set(KEY, current());
     window.yzUsed?.();
   }
