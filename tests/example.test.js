@@ -147,6 +147,53 @@ test('内申点の例: 6 都府県とも、例の答え（合計の得点・要�
   assert.equal(Math.ceil(tk.need.raw - 1e-9), 443);
 });
 
+// 5 府県の例の答えを、要綱の式の手計算と 1 件ずつ比べる（Q-2349）。例は 9 教科すべて 3 なので、1 学年の合計は 3 × 9 ＝ 27、5 教科は 15、実技 4 教科は 12
+const exAnswer = (p) => {
+  const d = { ...blankNaishin(), pref: p };
+  assert.equal(E.naishinBlank(d, tgt0(), NV), true, p + ': 選んだ時点で例を出す');
+  return NA.calc(p, toCalc(p, E.naishinInput(d, SUBJ, p)));
+};
+
+test('内申点の例・神奈川県: 27＋27×2＝81/135 → ａ 60、350/500 → ｂ 70、Ｓ１ 60×5＋70×5＝650。目標 700 は (700−300)÷5×5＝400 点', () => {
+  const r = exAnswer('kanagawa');
+  assert.deepEqual([r.A, r.aMax, r.a, r.f, r.g], [81, 135, 60, 5, 5]);
+  assert.deepEqual([r.exam.b, r.exam.S1], [70, 650]);
+  assert.deepEqual(r.need, { target: 700, raw: 400, over: false });
+  assert.equal(E.naishinLine('kanagawa', NV), '例: 神奈川県・中2・中3 の 9 教科すべて 3・学力検査 350 点・目標 700 点の場合');
+});
+
+test('内申点の例・埼玉県: 27＋27＋27×2＝108/180 → ×300÷180＝180/300、350＋180＝530。目標 600 は 600−180＝420 点', () => {
+  const r = exAnswer('saitama');
+  assert.deepEqual([r.base, r.baseMax, r.cho, r.conv], [108, 180, 180, 300]);
+  assert.equal(r.exam.total, 530);
+  assert.deepEqual(r.need, { target: 600, raw: 420, over: false });
+  assert.equal(E.naishinLine('saitama', NV), '例: 埼玉県・中1〜中3 の 9 教科すべて 3・学力検査 350 点・目標 600 点の場合');
+});
+
+test('内申点の例・千葉県: 27×3＝81/135、Ｋ＝1 で 81、350＋81＝431。目標 500 は 500−81＝419 点', () => {
+  const r = exAnswer('chiba');
+  assert.deepEqual([r.sum, r.sumMax, r.k, r.cho], [81, 135, 1, 81]);
+  assert.equal(r.exam.total, 431);
+  assert.deepEqual(r.need, { target: 500, raw: 419, over: false });
+  assert.equal(E.naishinLine('chiba', NV), '例: 千葉県・中1〜中3 の 9 教科すべて 3・学力検査 350 点・目標 500 点の場合');
+});
+
+test('内申点の例・大阪府: 27×2＋27×2＋27×6＝270/450、タイプⅢ（1.0・1.0）で 300＋270＝570/900。目標 650 は 650−270＝380 点', () => {
+  const r = exAnswer('osaka');
+  assert.deepEqual([r.cho, r.choMax, r.type.gaku, r.type.cho, r.choConv], [270, 450, 1, 1, 270]);
+  assert.equal(r.exam.total, 570);
+  assert.deepEqual(r.need, { target: 650, raw: 380, over: false });
+  assert.equal(E.naishinLine('osaka', NV), '例: 大阪府・中1〜中3 の 9 教科すべて 3・学力検査 300 点・目標 650 点の場合');
+});
+
+test('内申点の例・兵庫県: 15×4＋12×7.5＝150/250、350×0.5＝175 を足して 325/500。目標 350 は (350−150)÷0.5＝400 点', () => {
+  const r = exAnswer('hyogo');
+  assert.deepEqual([r.A, r.aMax, r.kasan], [150, 250, 0]);
+  assert.deepEqual([r.exam.C, r.exam.soten], [175, 325]);
+  assert.deepEqual(r.need, { target: 350, raw: 400, over: false });
+  assert.equal(E.naishinLine('hyogo', NV), '例: 兵庫県・9 教科すべて 3・学力検査 350 点・目標 350 点の場合');
+});
+
 test('内申点の例: 例の入力を作っても、元の入力（保存して在る値）は変わらない', () => {
   for (const p of PREFS6) {
     const d = blankNaishin(); d.pref = p;
