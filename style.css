@@ -241,7 +241,10 @@ fieldset.grades > legend { font-weight: 700; margin-bottom: var(--sp-1); }
 .tiles input:checked + span { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .tiles input:focus-visible + span { outline: 4px solid var(--focus-ring); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus); }
 .grades.is-missing .grade-row.is-empty .subj { color: var(--accent); font-weight: 700; }
-@media (max-width: 360px) { .grade-row { flex-wrap: wrap; } .grade-row .subj { flex-basis: 100%; } }
+/* 1 行の幅は、教科の名前 5.4em + 升 5 つ（44px と間 8px）で 336px。カードの内側がこれより狭い画面では、名前の欄を 3em にして 2 行に折る（保健/体育、技術・/家庭） */
+@media (max-width: 401px) { .grade-row .subj { flex-basis: 3em; word-break: keep-all; } }
+/* 3em でも入らない画面では、升を名前の下に置く */
+@media (max-width: 367px) { .grade-row { flex-wrap: wrap; } .grade-row .subj { flex-basis: 100%; } }
 
 /* 行を足す入力（科目の一覧） */
 .rows { display: grid; gap: var(--sp-2); margin: var(--sp-2) 0; }
