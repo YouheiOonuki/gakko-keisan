@@ -351,3 +351,19 @@ test('内申点の使い方の最初の段落は答えの文、リンクはそ�
   assert.ok(V.PREFS.tokyo.formula.includes('5教科なら65点満点'));
   assert.match(V.PREFS.tokyo.year, /令和9年度/);
 });
+
+test('評定の升: 画面の名前は値ファイルと同じで、升 5 つは幅 320〜1280 のどこでもカードの内側に入る', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '../naishin/index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '../style.css'), 'utf8');
+  const names = [...html.matchAll(/id="g3-(\w+)-l">(.*?)<small/g)].map((m) => [m[1], m[2].replace(/<wbr>/g, '')]);
+  assert.deepEqual(names, require('../lib/naishin-values.js').SUBJECTS.map((s) => [s.id, s.name]));
+  const px = (re) => { const m = css.match(re); assert.ok(m, String(re)); return Number(m[1]); };
+  const tiles = 5 * px(/--tap: (\d+)px/) + 4 * 8, em = 16 * px(/--fs-s: ([\d.]+)rem/), frame = 2 * (16 + 16 + 1);
+  const full = px(/\.grade-row \.subj \{ flex: 0 0 ([\d.]+)em/) * em, narrow = px(/\.grade-row \.subj \{ flex-basis: ([\d.]+)em/) * em;
+  const wNarrow = px(/@media \(max-width: (\d+)px\) \{ \.grade-row \.subj \{ flex-basis: [\d.]+em/), wWrap = px(/@media \(max-width: (\d+)px\) \{ \.grade-row \{ flex-wrap: wrap/);
+  for (let w = 320; w <= 1280; w++) {
+    const need = w <= wWrap ? tiles : (w <= wNarrow ? narrow : full) + 8 + tiles;
+    assert.ok(need <= w - frame, w + 'px: 要る幅 ' + need + ' / 内側 ' + (w - frame));
+  }
+});
