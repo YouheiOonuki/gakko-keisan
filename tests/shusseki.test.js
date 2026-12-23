@@ -131,7 +131,7 @@ test('使い方の最初の段落は休める回数の式と例、リンクの�
   const main = html.slice(html.indexOf('<main'));
   const ps = [...main.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1]);
   assert.equal(ps[0], '高校で休める回数の上限は「授業の回数×（1−出席の割合）」で、小数点以下は切り捨てます。2単位（年70回）で3分の2の出席が要る学校なら、23回までです。');
-  assert.equal(ps[1], '<a href="./">▶ あと何回休めるか計算する</a>');
+  assert.equal(ps[1], '<a href="./">あと何回休めるか計算する</a>');
   const S = require('../lib/shusseki.js');
   assert.equal(S.limit({ total: 2 * 35, absent: 0, ratio: S.ratioOf('2/3') }).allowed, 23);
 });
