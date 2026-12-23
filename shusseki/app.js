@@ -57,7 +57,7 @@
   }
   var bar = window.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'result-main', jump: 'result-card', text: 'fixbar-text' });
 
-  // --- 結果の下の升目（升は授業 1 回）。数は S.grid（limit の返り値から分けるだけ） ---
+  // --- 結果の下のマス（升は授業 1 回）。数は S.grid（limit の返り値から分けるだけ） ---
   var SVGNS = 'http://www.w3.org/2000/svg';
   var CELL = 14, GAP = 4, COLS = 10;
   function renderGrid(g, label) {

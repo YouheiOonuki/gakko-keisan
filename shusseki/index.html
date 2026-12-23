@@ -87,7 +87,7 @@
         </div>
         <div class="masu" id="masu" hidden>
           <div id="masu-svg"></div>
-          <div class="btn-row no-print"><button type="button" class="btn" id="masu-add">1 回休む</button><button type="button" class="btn" id="masu-back">1 回戻す</button></div>
+          <div class="btn-row no-print"><button type="button" class="btn" id="masu-add">欠席を 1 回追加</button><button type="button" class="btn" id="masu-back">1 回戻す</button></div>
         </div>
         <div class="table-wrap"><table class="steps" id="r-table"><tbody></tbody></table></div>
         <p class="small">この計算は目安です。単位の認定は学校（校長）が決めます。遅刻・早退の数え方も学校ごとです。<a href="./guide.html#basis">根拠</a></p>
@@ -116,7 +116,7 @@
         <summary>科目ごとの一覧: <span class="opt-state">入力なし</span></summary>
         <p class="small">上で選んだ割合で、科目ごとの残りを少ない順に出します。回数を空にすると単位数×35で数えます。</p>
         <div class="rows" id="rows"></div>
-        <div class="btn-row"><button type="button" class="btn" id="add-row">＋ 科目を足す</button></div>
+        <div class="btn-row"><button type="button" class="btn" id="add-row">＋ 科目を追加</button></div>
         <div class="table-wrap"><table class="steps" id="list-table"><tbody></tbody></table></div>
       </details>
 
@@ -126,7 +126,7 @@
         <div class="btn-row">
           <button type="button" class="btn" id="export">ファイルに書き出す</button>
           <button type="button" class="btn" id="import">ファイルから読み込む</button>
-          <button type="button" class="btn" data-reset-storage="gakko-keisan_shusseki">保存した内容をすべて消す（初期状態に戻す）</button>
+          <button type="button" class="btn" data-reset-storage="gakko-keisan_shusseki">保存したデータをすべて削除（初期状態に戻す）</button>
           <input type="file" id="import-file" accept="application/json,.json" hidden>
         </div>
         <p class="small" id="file-msg" role="status"></p>
@@ -134,7 +134,7 @@
 
       <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
       <details class="about-tool card opt no-print" id="about-tool">
-        <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+        <summary>使い方・計算のしくみ・注意</summary>
         <h3>あと何回休めるかの計算でわかること</h3>
         <p>高校の科目ごとに、出席の割合の決まり（3分の2・8割など）と授業の回数から、休める上限とあと何回休めるかを出します。単位を落とさないか心配な高校生や、欠席が続いて残りの回数を確かめたい保護者向けです。</p>
         <h3>使い方の要点</h3>

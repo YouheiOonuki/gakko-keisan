@@ -218,7 +218,7 @@
       </details>
 
       <details class="card opt" id="d-target">
-        <summary>目標点から、要る学力検査の点数: <span class="opt-state">入力なし</span></summary>
+        <summary>目標点から、必要な学力検査の点数: <span class="opt-state">入力なし</span></summary>
         <div class="field">
           <label for="target" id="target-label">目標の得点（学力検査＋調査書、1000点満点）</label>
           <div class="row"><input type="number" id="target" inputmode="decimal" min="0" step="1" placeholder="例：800"><span class="unit">点</span></div>
@@ -242,7 +242,7 @@
         <div class="btn-row">
           <button type="button" class="btn" id="export">ファイルに書き出す</button>
           <button type="button" class="btn" id="import">ファイルから読み込む</button>
-          <button type="button" class="btn" data-reset-storage="gakko-keisan_naishin">保存した内容をすべて消す（初期状態に戻す）</button>
+          <button type="button" class="btn" data-reset-storage="gakko-keisan_naishin">保存したデータをすべて削除（初期状態に戻す）</button>
           <input type="file" id="import-file" accept="application/json,.json" hidden>
         </div>
         <p class="small" id="file-msg" role="status"></p>
@@ -250,9 +250,9 @@
 
       <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
       <details class="about-tool card opt no-print" id="about-tool">
-        <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+        <summary>使い方・計算のしくみ・注意</summary>
         <h3>内申点の計算でわかること</h3>
-        <p>中学校の9教科の評定から、受ける高校の都府県の式で内申点（都立なら換算内申と調査書点）を出します。対応しているのは東京都・神奈川県・埼玉県・千葉県・大阪府・兵庫県の令和9年度の入試です。模試の点を入れれば合計点、目標点を入れれば要る学力検査の点数も出るので、志望校を考える中学生と保護者が使います。</p>
+        <p>中学校の9教科の評定から、受ける高校の都府県の式で内申点（都立なら換算内申と調査書点）を出します。対応しているのは東京都・神奈川県・埼玉県・千葉県・大阪府・兵庫県の令和9年度の入試です。模試の点を入れれば合計点、目標点を入れれば必要な学力検査の点数も出るので、志望校を考える中学生と保護者が使います。</p>
         <h3>使い方の要点</h3>
         <ul>
         <li>受ける高校の都道府県を選び、中3の9教科の評定を1〜5から選びます。</li>

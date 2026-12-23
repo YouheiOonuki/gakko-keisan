@@ -141,7 +141,7 @@ test('内申点の例: 6 都府県とも、例の答え（合計の得点・要�
     assert.ok(exAns.exam, p + ': 学力検査を足した合計が出る');
     assert.ok(exAns.need && !exAns.need.over && exAns.need.raw > x.gaku, p + ': 目標に要る学力検査が出て、満点の内で例の点より上');
   }
-  // 東京都の例の値: 総合得点 670 / 1020、目標 800 に要る学力検査は 約 443 点
+  // 東京都の例の値: 総合得点 670 / 1020、目標 800 に必要な学力検査の点数は 約 443 点
   const tk = NA.calc('tokyo', toCalc('tokyo', E.naishinInput(blankNaishin(), SUBJ, 'tokyo')));
   assert.equal(tk.exam.total1020, 670);
   assert.equal(Math.ceil(tk.need.raw - 1e-9), 443);

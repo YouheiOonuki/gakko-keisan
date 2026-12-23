@@ -314,7 +314,7 @@
       }
       if (r.ratio.alt && !r.exam) note = '7:3（または6:4）と10:0の高いほうを使う学校です。学力検査の点数を入れると比べます。';
       if (r.need) needText = r.need.over ? '目標 ' + f2(r.need.target) + ' 点には、学力検査が満点（' + r.rawMax + '点）でも届きません。'
-        : '目標 ' + f2(r.need.target) + ' 点に要る学力検査は ' + r.rawMax + ' 点中 約 ' + Math.ceil(r.need.raw - 1e-9) + ' 点（1教科あたり約 ' + f2(r.need.raw / r.kyoka) + ' 点）です。';
+        : '目標 ' + f2(r.need.target) + ' 点に必要な学力検査の点数は ' + r.rawMax + ' 点中 約 ' + Math.ceil(r.need.raw - 1e-9) + ' 点（1教科あたり約 ' + f2(r.need.raw / r.kyoka) + ' 点）です。';
     } else if (pref === 'kanagawa') {
       lead = '内申点（中2の合計＋中3の合計×2）';
       big = r.A + ' / ' + r.aMax;
@@ -332,7 +332,7 @@
       } else examState = '比率 ' + r.f + ':' + r.g;
       note = '特色検査のある学校は、Ｓ１に特色検査の点が加わります（計算しません）。';
       if (r.need) needText = r.need.over ? '目標 ' + f2(r.need.target) + ' には、学力検査が満点でも届きません。'
-        : '目標 ' + f2(r.need.target) + ' に要る学力検査は ' + r.gakuMax + ' 点中 約 ' + Math.ceil(r.need.raw - 1e-9) + ' 点です。';
+        : '目標 ' + f2(r.need.target) + ' に必要な学力検査の点数は ' + r.gakuMax + ' 点中 約 ' + Math.ceil(r.need.raw - 1e-9) + ' 点です。';
     } else if (pref === 'osaka') {
       var ty = r.type;
       lead = '調査書の評定（中1×2＋中2×2＋中3×6）';
@@ -352,7 +352,7 @@
       } else examState = ty.name;
       note = 'ボーダーゾーン（募集人員の90〜110％）では自己申告書なども見ます。';
       if (r.need) needText = r.need.over ? '目標 ' + f2(r.need.target) + ' 点には、学力検査が満点（450点）でも届きません。'
-        : '目標 ' + f2(r.need.target) + ' 点に要る学力検査は 450 点中 約 ' + Math.ceil(r.need.raw - 1e-9) + ' 点です。';
+        : '目標 ' + f2(r.need.target) + ' 点に必要な学力検査の点数は 450 点中 約 ' + Math.ceil(r.need.raw - 1e-9) + ' 点です。';
     } else if (pref === 'saitama') {
       var rr = r.ratio.r;
       lead = '調査書の得点（共通選抜）';
@@ -373,7 +373,7 @@
       } else examState = rr.join(':') + '・' + r.conv + '点';
       note = '特色選抜（学校が決めた配点・傾斜配点）は計算しません。';
       if (r.need) needText = r.need.over ? '目標 ' + f2(r.need.target) + ' 点には、学力検査が満点（500点）でも届きません。'
-        : '目標 ' + f2(r.need.target) + ' 点に要る学力検査は 500 点中 約 ' + Math.ceil(r.need.raw - 1e-9) + ' 点です' + (r.mensetsu === null ? '（面接の得点を入れずに計算）' : '') + '。';
+        : '目標 ' + f2(r.need.target) + ' 点に必要な学力検査の点数は 500 点中 約 ' + Math.ceil(r.need.raw - 1e-9) + ' 点です' + (r.mensetsu === null ? '（面接の得点を入れずに計算）' : '') + '。';
     } else if (pref === 'chiba') {
       lead = '調査書の得点（3学年の合計×Ｋ）';
       big = f2(r.cho) + ' / ' + f2(r.choMax);
@@ -392,7 +392,7 @@
       } else examState = 'Ｋ＝' + r.k;
       note = '学校設定検査（面接など）の点と、調査書の記載事項の加点（50点まで）は学校ごとなので足していません。';
       if (r.need) needText = r.need.over ? '目標 ' + f2(r.need.target) + ' 点には、学力検査が満点（500点）でも届きません。'
-        : '目標 ' + f2(r.need.target) + ' 点に要る学力検査は 500 点中 約 ' + Math.ceil(r.need.raw - 1e-9) + ' 点です。';
+        : '目標 ' + f2(r.need.target) + ' 点に必要な学力検査の点数は 500 点中 約 ' + Math.ceil(r.need.raw - 1e-9) + ' 点です。';
     } else {
       lead = '内申点（判定資料Ａ）';
       big = f2(r.A) + ' / ' + r.aMax;
@@ -409,7 +409,7 @@
         examState = '学力 ' + f2(r.exam.raw) + '点' + (r.kasan ? '・加算 +' + r.kasan : '');
       } else if (r.kasan) examState = '加算 +' + r.kasan;
       if (r.need) needText = r.need.over ? '目標 ' + f2(r.need.target) + ' 点には、学力検査が満点でも届きません。'
-        : '目標 ' + f2(r.need.target) + ' 点に要る学力検査は 500 点中 約 ' + Math.ceil(r.need.raw - 1e-9) + ' 点です。';
+        : '目標 ' + f2(r.need.target) + ' 点に必要な学力検査の点数は 500 点中 約 ' + Math.ceil(r.need.raw - 1e-9) + ' 点です。';
     }
 
     $('r-lead').textContent = lead;
