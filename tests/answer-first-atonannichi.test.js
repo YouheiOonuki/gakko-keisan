@@ -1,5 +1,5 @@
 'use strict';
-// 型 A: <main> の最初の段落は答えの文。今の最初の段落（「▶ …」のリンク）は字を変えずにその後ろ。
+// 型 A: <main> の最初の段落は答えの文。今の最初の段落（「…」のリンク）は字を変えずにその後ろ。
 // 足した回: yorozu-plans D992・Q-1200
 // title・description・h1 は変えない（このテストは見ない。字は行のまま）
 const test = require('node:test');
@@ -16,7 +16,7 @@ const firstP = html => {
 const PAGES = [
   ["atonannichi/guide.html",
     "あと何日かは、今日を数えずに数えます。あしたなら「あと1日」、当日は「きょう」です。2026年9月25日から2026年12月25日までは、あと91日です。夏休みのあいだの残りは、今日とおわりの日の両方を入れて数えます。",
-    "▶ あと何日かを数える"],
+    "あと何日かを数える"],
 ];
 
 for (const [file, answer, link] of PAGES) {
