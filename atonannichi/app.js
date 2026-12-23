@@ -140,8 +140,8 @@
     $('goal-box').hidden = !(r && r.end != null);
     var sp = sheetPlan(d, r, todayN);
     var msg = '';
-    if (!sp) msg = 'その日を入れると見本が出ます。';
-    else if (!sp.s.ok) msg = sp.s.error === 'long' ? '表は366日先までです。「表のはじまり」を後ろの日にしてください。' : sp.s.error === 'order' ? (A.parse(d.sheet.from) !== null ? '表のはじまりが、数える日より後になっています。' : 'その日がすぎているので、表は作れません。') : '';
+    if (!sp) msg = '日付を入れるとプレビューが出ます。';
+    else if (!sp.s.ok) msg = sp.s.error === 'long' ? '表は366日先までです。「開始日」を後の日にしてください。' : sp.s.error === 'order' ? (A.parse(d.sheet.from) !== null ? '開始日が、数える日より後になっています。' : 'その日がすぎているので、表は作れません。') : '';
     else msg = sp.s.days + 1 + ' マス・A4 縦 ' + sp.s.pages.length + ' 枚。印刷の画面で「PDF に保存」を選ぶとファイルになります。';
     $('sheet-info').textContent = msg;
     var ok = !!(sp && sp.s.ok);
